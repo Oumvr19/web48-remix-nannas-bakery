@@ -15,14 +15,14 @@
   if (lang !== 'fr' && lang !== 'en') lang = 'fr';
 
   var PRODUCTS = [
-    { id: 'pie-blue', icon: 'ill-pie', fr: 'Tarte aux bleuets', en: 'Blueberry pie' },
-    { id: 'pie-apple', icon: 'ill-pie', fr: 'Tarte aux pommes', en: 'Apple pie' },
-    { id: 'pie-sugar', icon: 'ill-pie', fr: 'Tarte au sucre', en: 'Sugar pie' },
-    { id: 'bread', icon: 'ill-loaf', fr: 'Pain maison', en: 'Homemade bread' },
-    { id: 'rolls', icon: 'ill-rolls', fr: 'Petits pains (douzaine)', en: 'Dinner rolls (dozen)' },
-    { id: 'squares', icon: 'ill-squares', fr: 'Boîte de carrés assortis', en: 'Assorted squares box' },
-    { id: 'muffins', icon: 'ill-muffin', fr: 'Muffins (demi-douzaine)', en: 'Muffins (half dozen)' },
-    { id: 'cookies', icon: 'ill-cookie', fr: 'Biscuits (douzaine)', en: 'Cookies (dozen)' }
+    { id: 'pie-blue', fr: 'Tarte aux bleuets', en: 'Blueberry pie' },
+    { id: 'pie-apple', fr: 'Tarte aux pommes', en: 'Apple pie' },
+    { id: 'pie-sugar', fr: 'Tarte au sucre', en: 'Sugar pie' },
+    { id: 'bread', fr: 'Pain maison', en: 'Homemade bread' },
+    { id: 'rolls', fr: 'Petits pains (douzaine)', en: 'Dinner rolls (dozen)' },
+    { id: 'squares', fr: 'Boîte de carrés assortis', en: 'Assorted squares box' },
+    { id: 'muffins', fr: 'Muffins (demi-douzaine)', en: 'Muffins (half dozen)' },
+    { id: 'cookies', fr: 'Biscuits (douzaine)', en: 'Cookies (dozen)' }
   ];
   var MAX_QTY = 12;
   var qty = {};
@@ -47,6 +47,9 @@
     document.querySelectorAll('[data-' + l + '-aria-label]').forEach(function (el) {
       el.setAttribute('aria-label', el.getAttribute('data-' + l + '-aria-label'));
     });
+    document.querySelectorAll('[data-' + l + '-alt]').forEach(function (el) {
+      el.setAttribute('alt', el.getAttribute('data-' + l + '-alt'));
+    });
     var toggle = document.querySelector('[data-lang-toggle]');
     if (toggle) toggle.textContent = l === 'fr' ? 'EN' : 'FR';
     try { localStorage.setItem(STORE_KEY, l); } catch (e) {}
@@ -55,7 +58,7 @@
     renderSlip();
   }
 
-  /* ---------- Date sur l'ardoise ---------- */
+  /* ---------- Date du comptoir ---------- */
   function renderToday() {
     var el = document.querySelector('[data-today]');
     if (!el) return;
@@ -96,31 +99,6 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
 
-  /* ---------- Onglets de l'ardoise ---------- */
-  function wireTabs() {
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-    function select(tab, focus) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-      });
-      if (focus) tab.focus();
-    }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { select(tab, false); });
-      tab.addEventListener('keydown', function (e) {
-        var n = null;
-        if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
-        if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
-        if (e.key === 'Home') n = tabs[0];
-        if (e.key === 'End') n = tabs[tabs.length - 1];
-        if (n) { e.preventDefault(); select(n, true); }
-      });
-    });
-  }
-
   /* ---------- Commande ---------- */
   var picker = document.getElementById('picker');
   var slipItems = document.getElementById('slip-items');
@@ -137,10 +115,9 @@
     picker.innerHTML = '';
     PRODUCTS.forEach(function (p) {
       var li = document.createElement('li');
-      li.className = 'pick';
+      li.className = qty[p.id] > 0 ? 'pick is-on' : 'pick';
       var name = p[lang];
       li.innerHTML =
-        '<svg aria-hidden="true"><use href="#' + p.icon + '"/></svg>' +
         '<span class="pick__name" id="name-' + p.id + '"></span>' +
         '<div class="stepper">' +
           '<button type="button" data-step="-1" data-id="' + p.id + '">−</button>' +
@@ -232,7 +209,7 @@
 
   /* ---------- Apparition au défilement ---------- */
   function wireReveal() {
-    var els = document.querySelectorAll('.section-head, .card--recipe, .board, .order__grid, .visit__text, .visit__map');
+    var els = document.querySelectorAll('.today__head, .menu, .house__intro, .gallery__item, .gallery__note, .order__head, .order__grid, .visit__text, .visit__map');
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     els.forEach(function (el) { el.classList.add('reveal'); });
     var io = new IntersectionObserver(function (entries) {
@@ -249,7 +226,6 @@
 
   wireLinks();
   wireMenu();
-  wireTabs();
   wireOrder();
   wireReveal();
   applyLang(lang);
